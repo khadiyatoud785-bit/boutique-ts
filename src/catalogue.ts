@@ -5,7 +5,7 @@ export const catalogue: Produit[] = [
   {
     id: 1,
     nom: "Boubou brodé",
-    prix: 25000,
+    prix: 26000,
     categorie: "vetements",
     stock: 5,
   },
