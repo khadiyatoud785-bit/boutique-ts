@@ -1,3 +1,4 @@
+
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
@@ -10,6 +11,7 @@ import {
   totalPanier,
 } from "./panier.ts";
 
+// Récupérer les éléments HTML
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
 
@@ -28,6 +30,11 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+
+// État actuel du panier
+let panier: LignePanier[] = [];
+
+// Créer une carte de produit
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
   carte.className = "carte";
@@ -46,6 +53,11 @@ function creerCarte(produit: Produit): HTMLElement {
   if (produit.stock === 0) {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else {
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier, produit);
+      afficherPanier();
+    });
   }
 
   carte.append(titre, prix, bouton);
@@ -53,17 +65,42 @@ function creerCarte(produit: Produit): HTMLElement {
   return carte;
 }
 
+// Afficher le catalogue
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
 }
+
+// Créer une ligne du panier
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+  const element = document.createElement("li");
+
+  element.textContent =
+    `${ligne.quantite} x ${ligne.produit.nom} : ` +
+    formatPrix(ligne.produit.prix * ligne.quantite);
+
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "Retirer";
+
+  bouton.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+  });
+
+  element.append(" ", bouton);
+
+  return element;
+}
+
+// Actualiser le panier, le total et le compteur
+function afficherPanier(): void {
+  listePanier.replaceChildren(...panier.map(creerLignePanier));
+
+  zoneTotal.textContent = formatPrix(totalPanier(panier));
+
+  compteur.textContent = String(nombreArticles(panier));
+}
+
+// Affichage au démarrage
 afficherCatalogue();
-
-let essai: LignePanier[] = [];
-
-essai = ajouterAuPanier(essai, catalogue[0]);
-essai = ajouterAuPanier(essai, catalogue[0]);
-essai = ajouterAuPanier(essai, catalogue[2]);
-
-console.log(nombreArticles(essai), formatPrix(totalPanier(essai)));
-
-console.log(retirerDuPanier(essai, 1).length);
+afficherPanier();
